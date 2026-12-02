@@ -3,21 +3,22 @@
 A single self-contained page listing all ten PriceDrop Hunter tools in one
 place, served at `https://satyamraj.in/tools`. No build step: all CSS and JS
 are inline in `index.html`. The one external dependency is Google Fonts
-(Plus Jakarta Sans for headings, Inter for body, loaded from
+(Sora for headings, Inter for body, loaded from
 `fonts.googleapis.com` with system-font fallbacks if it fails to load).
 
 ## The page
 
-Light, colourful design — a bold redesign, deliberately different from
-the hub: warm off-white page, oversized headline ("Every tool. One page.")
-with a yellow marker highlight on the second line, a stats strip (10
-tools, 9 stores + hub, ₹0 free), a colour strip with one segment per tool,
-and white cards with a vibrant per-store accent bar, emoji icon tile and
-brand-coloured button. No theme toggle: the page is light by design.
-Typography is Plus Jakarta Sans (headings) over Inter (body). The top nav
-is slim and sticky ("Tools" wordmark, links to All tools / About / How it
-works), cards lift on hover with soft layered shadows, and sections fade in
-gently on scroll (disabled under `prefers-reduced-motion`).
+Same visual language as the PriceDrop Hunter install pages: a dark hero with
+multi-colour glows and a grid texture, a floating pill nav, an oversized
+headline ("Every tool. One page.") with a gradient second line, nine store
+tiles linking straight to each tool, a colour strip with one segment per tool
+and a stats strip (10 tools, 9 stores + hub, ₹0 free). Below the hero: tool
+cards with a per-store colour glow and icon tile, a dark featured hub card, a
+dark "How to use" block and a three-column FAQ. Light and dark themes with a
+toggle in the nav; the choice is stored in `localStorage.pdh_theme`, shared
+with the other PriceDrop Hunter pages. Typography is Sora (headings) over
+Inter (body). Tool cards, steps and FAQ items fade in on scroll (disabled
+under `prefers-reduced-motion`).
 
 Sections, in order:
 
@@ -55,7 +56,7 @@ Sections, in order:
 | Myntra Deals | Fashion | https://satyamraj.in/Myntra-Deals/ |
 | Croma Deals | Electronics | https://satyamraj.in/Croma-Deals/ |
 
-All links use `http://` — HTTPS does not serve on this domain yet.
+All links use `https://`.
 
 ## How to add a new tool card
 
@@ -68,13 +69,15 @@ For the new card, set:
 - `data-category` — one of the existing categories: `Grocery & Quick Commerce`,
   `Shopping`, `Fashion`, `Electronics`, `All Stores`. If the tool needs a new
   category, add a matching chip button in the `#chips` group as well.
-- `.top` band `background` — the tool's brand colour; the icon chip `<i>`
-  gets a contrasting brand colour.
+- `style="--brand:<brand colour>"` on the `<article>` — it colours the icon
+  tile, the card glow and the tag dot.
 - The tag, one-line description, and two bullet facts, matching the wording
   on the hub and the tool's own page.
-- The single button: class `sb fill`, `style="background:<brand colour>"`,
-  label `Open tool →`, `aria-label="Open <Tool Name>"`, linking to the tool's
-  live page at `https://satyamraj.in/<Repo>/`.
+- The single button: class `sb` with no inline colour, label `Open tool →`,
+  `aria-label="Open <Tool Name>"`, linking to the tool's live page at
+  `https://satyamraj.in/<Repo>/`.
+- A matching `<a class="tile">` in the hero's `.tiles` grid (same brand
+  colour, icon and link).
 
 Keep the page self-contained apart from the Google Fonts link: no other
 external fonts, scripts, images, or links outside the live tool pages and
