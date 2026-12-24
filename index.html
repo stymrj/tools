@@ -400,7 +400,7 @@ footer .brand{text-decoration:none}
       </article>
       <!-- /CARDS -->
     </div>
-    <p class="empty" id="empty">No tools match that search.</p>
+    <p class="empty" id="empty">No tools match that search. This box finds tools. To search for a product, open a store’s tool and type it there.</p>
   </div>
 </section>
 
@@ -463,7 +463,7 @@ footer .brand{text-decoration:none}
 
 <script>
 (function(){
-  /* Search + category filter: match name (substring, case-insensitive) AND category */
+  /* Search + category filter: every typed word must appear in the card (name, category or description) AND the category must match */
   var search=document.getElementById('search');
   var chips=document.querySelectorAll('#chips .chip');
   var cards=document.querySelectorAll('#stores .store');
@@ -471,8 +471,9 @@ footer .brand{text-decoration:none}
   var empty=document.getElementById('empty');
   var activeCategory='All';
   function cardMatches(card,q,cat){
-    var name=(card.dataset.name||'').toLowerCase();
-    var okName=name.indexOf(q)!==-1;
+    var text=(card.dataset.name+' '+card.dataset.category+' '+card.textContent).toLowerCase();
+    var okName=q.split(/\s+/).every(function(w){return text.indexOf(w)!==-1})||
+      card.dataset.name.toLowerCase().replace(/\s+/g,'').indexOf(q.replace(/\s+/g,''))!==-1; /* "big basket" finds BigBasket */
     var okCat=(cat==='All'||card.dataset.category===cat);
     return okName&&okCat;
   }
