@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "PriceDrop Hunter - Deal Finder for Indian Stores",
+  "short_name": "PriceDrop Hunter",
+  "version": "1.0.0",
+  "description": "A sidebar that finds the biggest discounts and lowest prices on the Indian shopping site you have open. Free, private, no sign-up.",
+  "homepage_url": "https://satyamraj.in/tools/",
+  "minimum_chrome_version": "116",
+  "permissions": ["activeTab", "scripting", "sidePanel"],
+  "background": { "service_worker": "background.js" },
+  "action": {
+    "default_title": "Open PriceDrop Hunter",
+    "default_icon": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png" }
+  },
+  "commands": {
+    "_execute_action": { "suggested_key": { "default": "Alt+Shift+P" } }
+  },
+  "content_security_policy": {
+    "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; form-action 'none'; base-uri 'none'"
+  },
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" }
+}

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PriceDrop Hunter</title>
+<link rel="stylesheet" href="sidebar.css">
+</head>
+<body>
+<nav id="bar" hidden><button type="button" id="back"><span aria-hidden="true">‹</span> All stores</button><div id="switch" role="group" aria-label="Tool"></div></nav>
+<div id="tool" hidden></div>
+<div id="home">
+  <header><img src="icons/48.png" alt="" width="36" height="36"><div><h1>PriceDrop Hunter</h1><p id="where">Pick a store to start</p></div></header>
+  <main>
+    <p id="notice" role="status" hidden></p>
+    <section id="here" hidden><h2>Find deals here</h2><div id="tools"></div></section>
+    <section><h2 id="title">Stores</h2><div id="stores"></div></section>
+  </main>
+  <footer>Not run by or linked to these stores.</footer>
+</div>
+<script src="stores.js"></script>
+<script src="sidebar.js"></script>
+</body>
+</html>

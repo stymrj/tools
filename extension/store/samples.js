@@ -1,0 +1,14 @@
+// Made-up products in DMart's data format, for the store pictures and the test.
+const pic = (kind, h) => { const c = `hsl(${h} 55% 48%)`, d = `hsl(${h} 50% 32%)`, shape = {
+  bag: `<path d="M70 62h100l12 140q-62 14-124 0z" fill="${c}"/><rect x="70" y="52" width="100" height="16" rx="4" fill="${d}"/><rect x="82" y="116" width="76" height="44" rx="7" fill="#fff"/>`,
+  bottle: `<rect x="102" y="34" width="36" height="26" rx="6" fill="${d}"/><path d="M98 62h44q22 14 22 40v88q0 16-16 16H92q-16 0-16-16v-88q0-26 22-40z" fill="${c}"/><rect x="76" y="116" width="88" height="46" fill="#fff"/>`,
+  box: `<path d="M54 84l66-28 66 28v92l-66 30-66-30z" fill="${c}"/><path d="M54 84l66 28 66-28M120 112v94" stroke="${d}" stroke-width="6" fill="none"/>`,
+  towel: `<rect x="58" y="70" width="124" height="42" rx="18" fill="${c}"/><rect x="58" y="112" width="124" height="42" rx="18" fill="${d}"/><rect x="58" y="154" width="124" height="42" rx="18" fill="${c}"/>`,
+  pan: `<circle cx="104" cy="128" r="58" fill="${d}"/><circle cx="104" cy="128" r="44" fill="${c}"/><rect x="156" y="119" width="62" height="18" rx="9" fill="${d}"/>`,
+  jar: `<rect x="76" y="50" width="88" height="26" rx="8" fill="${d}"/><rect x="66" y="78" width="108" height="124" rx="20" fill="${c}"/><rect x="66" y="116" width="108" height="46" fill="#fff"/>` }[kind];
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240"><rect width="240" height="240" fill="hsl(${h} 45% 94%)"/><ellipse cx="120" cy="210" rx="66" ry="8" fill="#0001"/>${shape}</svg>`; };
+const G = [['Basmati Rice 5 kg', 'bag', 38, 449, 899], ['Cotton Bath Towel', 'towel', 200, 179, 599], ['Floor Cleaner 1 L', 'bottle', 150, 89, 199], ['Peanut Butter 1 kg', 'jar', 28, 249, 499], ['Non Stick Tawa 26 cm', 'pan', 350, 399, 1199],
+  ['Storage Box Set', 'box', 262, 199, 499], ['Shampoo 650 ml', 'bottle', 320, 260, 520], ['Filter Coffee 500 g', 'jar', 16, 235, 470], ['Whole Wheat Atta 5 kg', 'bag', 32, 219, 320], ['Dishwash Gel 750 ml', 'bottle', 96, 99, 165], ['Almonds 500 g', 'bag', 22, 399, 799], ['Hand Towel Set', 'towel', 12, 129, 349]];
+const goods = q => { const w = String(q || '').toLowerCase(); let l = G.map((g, i) => [...g, i]); if (/rice/.test(w)) l = [['Basmati Rice 5 kg', 'bag', 38, 449, 899, 0], ['Basmati Rice Everyday 1 kg', 'bag', 46, 79, 140, 20], ['Brown Basmati Rice 1 kg', 'bag', 24, 119, 199, 21], ['Biryani Basmati Rice 5 kg', 'bag', 12, 649, 1095, 22], ['Basmati Rice Broken 5 kg', 'bag', 52, 289, 425, 23], ['Basmati Rice Long Grain 10 kg', 'bag', 30, 1190, 1650, 24]];
+  return JSON.stringify({ products: l.map(([name, kind, h, now, mrp, i]) => ({ name, manufacturer: '', seo_token_ntk: 'sample-' + i, sKUs: [{ skuUniqueID: 's' + i, name, priceSALE: now, priceMRP: mrp, invStatus: '2', buyable: 'true', productImageKey: kind + '-' + h, imgCode: 1 }] })) }); };
+module.exports = { goods, pic };
