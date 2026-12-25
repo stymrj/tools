@@ -1,6 +1,6 @@
 # Tools — PriceDrop Hunter
 
-A single self-contained page listing all twelve PriceDrop Hunter tools in one
+A single self-contained page listing all sixteen PriceDrop Hunter tools in one
 place, served at `https://satyamraj.in/tools`. No build step: all CSS and JS
 are inline in `index.html`. The one external dependency is Google Fonts
 (Sora for headings, Inter for body, loaded from
@@ -10,9 +10,9 @@ are inline in `index.html`. The one external dependency is Google Fonts
 
 Same visual language as the PriceDrop Hunter install pages: a dark hero with
 multi-colour glows and a grid texture, a floating pill nav, an oversized
-headline ("Every tool. One page.") with a gradient second line, eleven store
+headline ("Every tool. One page.") with a gradient second line, fifteen store
 tiles linking straight to each tool, a colour strip with one segment per tool
-and a stats strip (12 tools, 11 stores + hub, ₹0 free). Below the hero: tool
+and a stats strip (16 tools, 15 stores + hub, ₹0 free). Below the hero: tool
 cards with a per-store colour glow and icon tile, a dark featured hub card, a
 dark "How to use" block and a three-column FAQ. Light and dark themes with a
 toggle in the nav; the choice is stored in `localStorage.pdh_theme`, shared
@@ -25,14 +25,14 @@ Sections, in order:
 1. **Hero** — headline, one-line intro, a prominent "Open PriceDrop Hunter"
    button to `https://satyamraj.in/PriceDrop-Hunter/`, and the stats strip
    (true counts only — no invented user counts, ratings or savings).
-2. **All tools** — the full grid of all 12 tools, hub first as a featured
+2. **All tools** — the full grid of all 16 tools, hub first as a featured
    full-width yellow card, with the search box, category filter chips and
-   "Showing X of 12 tools" count.
+   "Showing X of 16 tools" count.
 3. **About the Developer** — a proper first-person intro: Satyam Raj,
    Software Developer working on AI projects at Extension Technologies
    (1+ years), founder of Setuware Technologies, B.Tech CSE from DIT
    University, Dehradun (class of 2024), builder of PriceDrop Hunter
-   (eleven store deal-finders plus a Telegram deals bot sending fresh deals
+   (fifteen store deal-finders plus a Telegram deals bot sending fresh deals
    every 15 minutes), and open-source contributor (Kestra,
    terraform-aws-github-runner) — plus highlight chips. Uses only
    verified wording (no invented biographical detail, no social/GitHub
@@ -57,6 +57,10 @@ Sections, in order:
 | Croma Deals | Electronics | https://satyamraj.in/Croma-Deals/ |
 | Amazon Deals | Shopping | https://satyamraj.in/tools/amazon/ |
 | Flipkart Deals | Shopping | https://satyamraj.in/tools/flipkart/ |
+| Ajio Deals | Fashion | https://satyamraj.in/tools/ajio/ |
+| Nykaa Deals | Shopping | https://satyamraj.in/tools/nykaa/ |
+| Meesho Deals | Shopping | https://satyamraj.in/tools/meesho/ |
+| DMart Deals | Grocery & Quick Commerce | https://satyamraj.in/tools/dmart/ |
 
 All links use `https://`.
 
@@ -87,6 +91,6 @@ the hub link in the header and footer.
 
 ## Tools kept in this repo
 
-`amazon/` and `flipkart/` hold the tools for the two main stores: source in `src/`, installable files in
-`dist/`. After an edit, raise the version in `src/deals.js`, run `node build.js` in that folder, then
+`amazon/`, `flipkart/`, `ajio/`, `nykaa/`, `meesho/` and `dmart/` hold one tool each: source in `src/`,
+installable files in `dist/`. After an edit, raise the version in `src/deals.js`, run `node build.js` in that folder, then
 `node test.js` here (needs Playwright). The tests use simulated store pages.

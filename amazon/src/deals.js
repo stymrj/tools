@@ -4,7 +4,7 @@
  */
 (function () {
   'use strict';
-  const BUILD = { version: '1.0.0' };
+  const BUILD = { version: '1.0.1' };
   const RELEASE_URL = 'https://satyamraj.in/tools/amazon/';
   function isNewerVersion(candidate, current) {
     const valid = /^\d+\.\d+\.\d+$/;
@@ -44,7 +44,7 @@
   const KWG = (id, name, kws) => ({ id, name, subs: kws.map(k => [k, k[0].toUpperCase() + k.slice(1)]) });
 
   // ───────────────────────── Catalogue ─────────────────────────
-  // Each category is a search on Amazon, asked for with the chosen discount and price.
+  // Each category is a search on Amazon.
   const GROUPS = [
     KWG('phones', 'Phones & accessories', ['smartphone', 'power bank', 'phone charger', 'phone case', 'screen protector']),
     KWG('audio', 'Audio & wearables', ['wireless earbuds', 'headphones', 'bluetooth speaker', 'smartwatch', 'soundbar']),
@@ -865,12 +865,12 @@ aside>.toolhead,aside>.sidehead{position:sticky;top:-18px;z-index:1;margin:-18px
     const inList = qtyMap[p.id];
     return `<article class="card ${p.inStock ? '' : 'oos'}">
  <div class="im" style="background-image:url('${esc(String(p.img).replace(/'/g, '%27'))}')">
-  <span class="dc ${p.disc >= 60 ? 'hot' : ''}">${p.disc}% OFF</span>${p.isNew ? '<span class="tg">New</span>' : p.lowEver ? `<span class="tg low">${ic('star', 11)}Lowest ever</span>` : p.was ? `<span class="tg">${ic('arrowdown', 11)}Price drop</span>` : ''}
+  ${p.disc ? `<span class="dc ${p.disc >= 60 ? 'hot' : ''}">${p.disc}% OFF</span>` : ''}${p.isNew ? '<span class="tg">New</span>' : p.lowEver ? `<span class="tg low">${ic('star', 11)}Lowest ever</span>` : p.was ? `<span class="tg">${ic('arrowdown', 11)}Price drop</span>` : ''}
   <button class="fv ${fav ? 'on' : ''}" data-act="fav" data-id="${esc(p.id)}" title="${fav ? 'Saved' : 'Save'}">${ic('heart', 17)}</button></div>
  <div class="inf"><a class="ti" ${p.url ? `href="${esc(p.url)}" target="_blank" rel="noopener"` : ''}>${esc(p.title)}</a>
   <div class="ct">${esc(p.cat)}</div>
-  <div class="pr"><b>${$inr(p.price)}</b><s>${$inr(p.mrp)}</s></div>
-  <div class="sv">Save ${$inr(p.save)}${p.inStock ? '' : ' · <i>Out of stock</i>'}</div>
+  <div class="pr"><b>${$inr(p.price)}</b>${p.save > 0 ? `<s>${$inr(p.mrp)}</s>` : ''}</div>
+  <div class="sv">${[p.save > 0 ? 'Save ' + $inr(p.save) : '', p.inStock ? '' : '<i>Out of stock</i>'].filter(Boolean).join(' · ') || '&nbsp;'}</div>
   ${p.unit ? `<div class="up">${unitLabel(p)}</div>` : ''}
   ${spark(p)}
   <div class="acts"><button class="add ${inList ? 'in' : ''}" data-act="add" data-id="${esc(p.id)}">${inList ? ic('check', 16) + 'In list · ' + inList : ic('plus', 16) + 'Add to list'}</button><button class="hide" data-act="hide" data-id="${esc(p.id)}" title="Hide">${ic('eyeoff', 16)}</button></div></div></article>`;

@@ -4,7 +4,7 @@
  */
 (function () {
   'use strict';
-  const BUILD = { version: '1.0.0' };
+  const BUILD = { version: '1.0.1' };
   const RELEASE_URL = 'https://satyamraj.in/tools/flipkart/';
   function isNewerVersion(candidate, current) {
     const valid = /^\d+\.\d+\.\d+$/;
@@ -44,7 +44,7 @@
   const KWG = (id, name, kws) => ({ id, name, subs: kws.map(k => [k, k[0].toUpperCase() + k.slice(1)]) });
 
   // ───────────────────────── Catalogue ─────────────────────────
-  // Each category is a search on Flipkart, asked for with the chosen discount and price.
+  // Each category is a search on Flipkart.
   const GROUPS = [
     KWG('phones', 'Mobiles & accessories', ['mobile phones', 'power bank', 'mobile charger', 'mobile cover', 'screen guard']),
     KWG('audio', 'Audio & wearables', ['true wireless earbuds', 'headphones', 'bluetooth speaker', 'smartwatch', 'soundbar']),
@@ -72,7 +72,7 @@
     return 'https://www.flipkart.com/search?' + u;
   }
   const pctOf = v => { if (v == null) return 0; if (typeof v === 'number') return v; if (typeof v === 'object') return pctOf(v.value != null ? v.value : v.text); const m = String(v).match(/(\d+(?:\.\d+)?)\s*%/); return m ? +m[1] : 0; };
-  const cleanImg = u => String(u || '').replace('{@width}', '312').replace('{@height}', '312').replace('{@quality}', '70');
+  const cleanImg = u => String(u || '').replace('{@width}', '312').replace('{@height}', '312').replace('{@quality}', '70').replace(/^http:/, 'https:');
   // Prices, link and discount are finished the same way for both page shapes.
   function product(title, brand, sell, mrp, pct, img, link, inStock, cat) {
     const path = String(link || '').replace(/^https?:\/\/[^/]+/, ''), itm = path.match(/\/p\/(itm[a-z0-9]+)/i)?.[1], pid = path.match(/[?&]pid=([A-Z0-9]+)/i)?.[1];
@@ -87,8 +87,11 @@
   // Shape 1: the data Flipkart embeds in the page.
   function fromState(v, cat) {
     const t = v.titles || {}, pr = v.pricing || {}, list = Array.isArray(pr.prices) ? pr.prices : [];
-    const mrp = priceHi((list.find(x => x && x.priceType === 'MRP') || {}).value) || priceHi(pr.mrp);
-    return product(t.title || t.newTitle, v.productBrand || t.superTitle, price(pr.finalPrice), mrp, pctOf(pr.totalDiscount), v.media?.images?.[0]?.url, v.baseUrl || v.smartUrl,
+    // Clothing pages leave out finalPrice and MRP: there the crossed-out price is the old one and the rest is what you pay.
+    const paid = list.filter(x => x && !x.strikeOff && x.priceType !== 'MRP').map(x => price(x.value)).filter(Boolean), old = list.filter(x => x && x.strikeOff).map(x => priceHi(x.value));
+    const mrp = priceHi((list.find(x => x && x.priceType === 'MRP') || {}).value) || priceHi(pr.mrp) || Math.max(0, ...old);
+    const brand = v.productBrand || t.superTitle || '', name = String(t.title || t.newTitle || '');
+    return product(brand && !name.toLowerCase().includes(brand.toLowerCase()) ? brand + ' ' + name : name, brand, price(pr.finalPrice) || (paid.length ? Math.min(...paid) : 0), mrp, pctOf(pr.totalDiscount), v.media?.images?.[0]?.url, v.baseUrl || v.smartUrl,
       !/OUT_OF_STOCK/.test(v.availability?.displayState || ''), cat);
   }
   // Shape 2: the visible cards. Class names change with every Flipkart release, so only the text is used.
@@ -424,6 +427,8 @@
       const item = (id, title, sell, mrp, off) => ({ productInfo: { value: { titles: { title }, pricing: { finalPrice: { value: sell }, prices: mrp ? [{ priceType: 'FSP', value: sell }, { priceType: 'MRP', value: mrp }] : [], totalDiscount: off }, media: { images: [] }, baseUrl: '/x/p/itm' + id + '?pid=PID' + id + '&lid=1' } } });
       const got = readPage('<script>window.__INITIAL_STATE__ = ' + JSON.stringify({ page: { slots: [item('a1', 'Self-Test Earbuds {black}', 499, 1999), item('a2', 'Test Shirt "Slim"', 300, 0, 70), item('a1', 'Self-Test Earbuds', 499, 1999)] } }) + ';</' + 'script>', 'Self-test');
       const cards = readPage('<div data-id="PID9"><a href="/y/p/itm9b?pid=PID9"><img alt="Test Bottle" src="https://example.com/b.jpg"></a><a href="/y/p/itm9b?pid=PID9"><div><div>₹150</div><div>₹<!-- -->600</div><div><span>75% off</span></div></div></a></div>', 'Self-test');
+      const cloth = readPage('<script>window.__INITIAL_STATE__ = ' + JSON.stringify({ a: { titles: { superTitle: 'TESTWEAR', newTitle: 'Men Slim Fit Shirt' }, pricing: { prices: [{ priceType: 'FSP', value: 2000, strikeOff: true }, { priceType: 'SPECIAL_PRICE', value: 500, strikeOff: false }], totalDiscount: 75 }, media: { images: [{ url: 'http://example.com/a.jpg' }] }, baseUrl: '/z/p/itmc1?pid=PIDc1' } }) + ';</' + 'script>', 'Self-test');
+      check('clothing prices and brand', cloth[0]?.price === 500 && cloth[0].mrp === 2000 && cloth[0].title === 'TESTWEAR Men Slim Fit Shirt' && cloth[0].img === 'https://example.com/a.jpg');
       check('page data parses (' + got.length + '/2)', got.length === 2);
       check('discount worked out from MRP (75%)', got[0]?.disc === 75);
       check('missing MRP uses the printed discount (70%)', got[1]?.disc === 70);
@@ -900,12 +905,12 @@ aside>.toolhead,aside>.sidehead{position:sticky;top:-18px;z-index:1;margin:-18px
     const inList = qtyMap[p.id];
     return `<article class="card ${p.inStock ? '' : 'oos'}">
  <div class="im" style="background-image:url('${esc(String(p.img).replace(/'/g, '%27'))}')">
-  <span class="dc ${p.disc >= 60 ? 'hot' : ''}">${p.disc}% OFF</span>${p.isNew ? '<span class="tg">New</span>' : p.lowEver ? `<span class="tg low">${ic('star', 11)}Lowest ever</span>` : p.was ? `<span class="tg">${ic('arrowdown', 11)}Price drop</span>` : ''}
+  ${p.disc ? `<span class="dc ${p.disc >= 60 ? 'hot' : ''}">${p.disc}% OFF</span>` : ''}${p.isNew ? '<span class="tg">New</span>' : p.lowEver ? `<span class="tg low">${ic('star', 11)}Lowest ever</span>` : p.was ? `<span class="tg">${ic('arrowdown', 11)}Price drop</span>` : ''}
   <button class="fv ${fav ? 'on' : ''}" data-act="fav" data-id="${esc(p.id)}" title="${fav ? 'Saved' : 'Save'}">${ic('heart', 17)}</button></div>
  <div class="inf"><a class="ti" ${p.url ? `href="${esc(p.url)}" target="_blank" rel="noopener"` : ''}>${esc(p.title)}</a>
   <div class="ct">${esc(p.cat)}</div>
-  <div class="pr"><b>${$inr(p.price)}</b><s>${$inr(p.mrp)}</s></div>
-  <div class="sv">Save ${$inr(p.save)}${p.inStock ? '' : ' · <i>Out of stock</i>'}</div>
+  <div class="pr"><b>${$inr(p.price)}</b>${p.save > 0 ? `<s>${$inr(p.mrp)}</s>` : ''}</div>
+  <div class="sv">${[p.save > 0 ? 'Save ' + $inr(p.save) : '', p.inStock ? '' : '<i>Out of stock</i>'].filter(Boolean).join(' · ') || '&nbsp;'}</div>
   ${p.unit ? `<div class="up">${unitLabel(p)}</div>` : ''}
   ${spark(p)}
   <div class="acts"><button class="add ${inList ? 'in' : ''}" data-act="add" data-id="${esc(p.id)}">${inList ? ic('check', 16) + 'In list · ' + inList : ic('plus', 16) + 'Add to list'}</button><button class="hide" data-act="hide" data-id="${esc(p.id)}" title="Hide">${ic('eyeoff', 16)}</button></div></div></article>`;
